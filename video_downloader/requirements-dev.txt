@@ -1,0 +1,5 @@
+# テストとlint用（本番イメージには入れない）
+-r requirements.txt
+pytest
+httpx
+ruff
