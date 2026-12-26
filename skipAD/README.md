@@ -23,3 +23,9 @@ python3 main.py
 ```
 
 5. スクリプトを終了したい場合は、ターミナルを再度開き`ctrl + c`で終了させる
+
+## テスト
+画面やマウスは使わず、pyautogui をスタブにして動きを確認します。
+```sh
+python3 -m unittest discover -s tests
+```
