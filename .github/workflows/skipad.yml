@@ -1,0 +1,31 @@
+name: skipAD
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "skipAD/**"
+      - ".github/workflows/skipad.yml"
+  pull_request:
+    paths:
+      - "skipAD/**"
+      - ".github/workflows/skipad.yml"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: skipAD
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      # テストは pyautogui をスタブにしているので、依存のインストールは不要
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
