@@ -1,0 +1,45 @@
+name: video_downloader
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "video_downloader/**"
+      - ".github/workflows/video_downloader.yml"
+  pull_request:
+    paths:
+      - "video_downloader/**"
+      - ".github/workflows/video_downloader.yml"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: video_downloader
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: video_downloader/requirements*.txt
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Test
+        run: pytest -q
+
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t video_downloader:ci .
