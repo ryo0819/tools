@@ -1,0 +1,57 @@
+name: aws_cost_report
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "aws_cost_report/**"
+      - ".github/workflows/aws_cost_report.yml"
+  pull_request:
+    paths:
+      - "aws_cost_report/**"
+      - ".github/workflows/aws_cost_report.yml"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: aws_cost_report
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: aws_cost_report/requirements*.txt
+      # インストール時のスクリプトを動かさず、ロックファイルの版だけを入れる
+      - name: Install dependencies
+        run: 'pip install --only-binary=:all: --no-deps -r requirements-dev.txt'
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Test
+        run: pytest -q
+
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: aws_cost_report/terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.3"
+      - name: Format
+        run: terraform fmt -check -diff
+      # .terraform.lock.hcl の版とハッシュどおりのプロバイダだけを入れる
+      - name: Init
+        run: terraform init -backend=false -input=false -lockfile=readonly
+      - name: Validate
+        run: terraform validate
