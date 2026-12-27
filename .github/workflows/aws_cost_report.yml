@@ -30,7 +30,7 @@ jobs:
           cache-dependency-path: aws_cost_report/requirements*.txt
       # インストール時のスクリプトを動かさず、ロックファイルの版だけを入れる
       - name: Install dependencies
-        run: pip install --only-binary :all: --no-deps -r requirements-dev.txt
+        run: 'pip install --only-binary=:all: --no-deps -r requirements-dev.txt'
       - name: Lint
         run: |
           ruff check .
